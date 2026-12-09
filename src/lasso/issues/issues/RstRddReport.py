@@ -145,19 +145,6 @@ class RddReport:
     IGNORED_LABELS = {"wontfix", "duplicate", "invalid", "I&T", "untestable", "task"}
     SKIP_TESTING = "i&t.skip"
     TESTING_COMPLETE = "i&t.done"
-    # Legacy hardcoded list - kept for backwards compatibility, but products config takes precedence
-    IGNORED_REPOS = {
-        "PDS-Software-Issues-Repo",
-        "pds-template-repo-python",
-        "pdsen-corral",
-        "github-actions-base",
-        ".github",
-        "nasa-pds.github.io",
-        "pds-github-util",
-        "pds-template-repo-java",
-        "kdp",
-        "naif-pds4-bundler",
-    }
     REPO_INFO = (
         "*{}*\n\n"
         ".. list-table:: \n"
@@ -190,15 +177,11 @@ class RddReport:
         self._build = build
         self._target_build = build.replace("-SNAPSHOT", "")
 
-        # Load ignored repos from products config, falling back to hardcoded list
-        products_config = load_products_config()
-        if products_config:
-            self._ignored_repos = get_ignored_repos(products_config)
-            if self._ignored_repos:
-                self._logger.info("Ignoring %d repositories from config", len(self._ignored_repos))
-        else:
-            self._ignored_repos = RddReport.IGNORED_REPOS
-            self._logger.debug("Using hardcoded ignored repos list")
+        # Repos to skip come from the canonical products config (NASA-PDS/.github)
+        self._products_config = load_products_config()
+        self._ignored_repos = get_ignored_repos(self._products_config)
+        if self._ignored_repos:
+            self._logger.info("Ignoring %d repositories from config", len(self._ignored_repos))
 
         self._stream = open(filename, "w")
         self._rst_doc = RstClothReferenceable(self._stream)
@@ -527,11 +510,7 @@ class RstRddReport(RddReport):
         self._component_metrics = {}  # Track metrics by component
 
         if group_by_component:
-            products_config = load_products_config()
-            if products_config:
-                self._repo_to_product = build_repo_to_product_map(products_config)
-            else:
-                self._logger.warning("Could not load products config, component grouping disabled")
+            self._repo_to_product = build_repo_to_product_map(self._products_config)
 
     def _get_change_requests(self):
         """Get change requests."""
