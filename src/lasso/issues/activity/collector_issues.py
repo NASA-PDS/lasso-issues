@@ -81,11 +81,9 @@ def discover_repos(gh, org: str, repos_filter=None, exclude_config_path=None):
     """
     ignored = set()
     if exclude_config_path:
-        config = load_products_config(config_path=exclude_config_path)
-        if config:
-            ignored = get_ignored_repos(config)
-            if ignored:
-                _logger.info("Excluding %d repositories from exclude config", len(ignored))
+        ignored = get_ignored_repos(load_products_config(config_path=exclude_config_path))
+        if ignored:
+            _logger.info("Excluding %d repositories from exclude config", len(ignored))
 
     if repos_filter:
         repos = [r for r in repos_filter if r not in ignored]
