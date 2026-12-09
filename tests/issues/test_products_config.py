@@ -6,6 +6,7 @@ import urllib.error
 from unittest.mock import MagicMock
 from unittest.mock import patch
 
+from lasso.issues.issues.RstRddReport import RstRddReport
 from lasso.issues.issues.utils import get_ignored_repos
 from lasso.issues.issues.utils import load_products_config
 from lasso.issues.issues.utils import PRODUCTS_CONFIG_URL
@@ -81,6 +82,60 @@ class LoadProductsConfigTest(unittest.TestCase):
         with patch("urllib.request.urlopen", return_value=_fake_response("other: 1\n")):
             with self.assertRaises(ProductsConfigError):
                 load_products_config()
+
+    def test_invalid_product_mappings_raise_for_both_sources(self):
+        for content in ("products: []", "products: null", "products:\n  bad: null",
+                        "products:\n  bad: []", "products:\n  bad: value"):
+            with self.subTest(content=content), tempfile.TemporaryDirectory() as tmpdir:
+                path = os.path.join(tmpdir, "custom.yaml")
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(content)
+                with self.assertRaises(ProductsConfigError):
+                    load_products_config(config_path=path)
+                with patch("urllib.request.urlopen", return_value=_fake_response(content)):
+                    with self.assertRaises(ProductsConfigError):
+                        load_products_config()
+
+    def test_empty_products_mapping_is_valid(self):
+        with patch("urllib.request.urlopen", return_value=_fake_response("products: {}")):
+            self.assertEqual(load_products_config(), {"products": {}})
+
+    def test_invalid_utf8_raises_for_both_sources(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = os.path.join(tmpdir, "custom.yaml")
+            with open(path, "wb") as fh:
+                fh.write(b"\xff")
+            with self.assertRaises(ProductsConfigError):
+                load_products_config(config_path=path)
+
+        response = _fake_response("")
+        response.read.return_value = b"\xff"
+        with patch("urllib.request.urlopen", return_value=response):
+            with self.assertRaises(ProductsConfigError):
+                load_products_config()
+
+
+class ReportProductsConfigTest(unittest.TestCase):
+    """Tests for reuse of the products config in RDD reports."""
+
+    def test_report_loads_config_once(self):
+        config = {
+            "products": {
+                "keep": {"repositories": ["good-repo"]},
+                "skip": {"ignore": True, "repositories": ["bad-repo"]},
+            },
+        }
+        for group_by_component in (False, True):
+            with self.subTest(group_by_component=group_by_component):
+                with patch("lasso.issues.issues.RstRddReport.load_products_config", return_value=config) as load:
+                    with patch("lasso.issues.issues.RstRddReport.GithubConnection.get_connection"):
+                        with patch("lasso.issues.issues.RstRddReport.RstClothReferenceable"):
+                            with patch("builtins.open"):
+                                report = RstRddReport("NASA-PDS", build="B1", group_by_component=group_by_component)
+                load.assert_called_once_with()
+                self.assertEqual(report._ignored_repos, {"bad-repo"})
+                expected = {"good-repo": ("keep", config["products"]["keep"])} if group_by_component else {}
+                self.assertEqual(report._repo_to_product, expected)
 
 
 if __name__ == "__main__":

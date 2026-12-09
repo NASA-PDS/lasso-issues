@@ -178,7 +178,8 @@ class RddReport:
         self._target_build = build.replace("-SNAPSHOT", "")
 
         # Repos to skip come from the canonical products config (NASA-PDS/.github)
-        self._ignored_repos = get_ignored_repos(load_products_config())
+        self._products_config = load_products_config()
+        self._ignored_repos = get_ignored_repos(self._products_config)
         if self._ignored_repos:
             self._logger.info("Ignoring %d repositories from config", len(self._ignored_repos))
 
@@ -509,7 +510,7 @@ class RstRddReport(RddReport):
         self._component_metrics = {}  # Track metrics by component
 
         if group_by_component:
-            self._repo_to_product = build_repo_to_product_map(load_products_config())
+            self._repo_to_product = build_repo_to_product_map(self._products_config)
 
     def _get_change_requests(self):
         """Get change requests."""

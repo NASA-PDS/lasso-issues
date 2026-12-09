@@ -344,13 +344,18 @@ class ProductsConfigError(RuntimeError):
 
 
 def _parse_products_config(content, source):
-    """Parse YAML text and validate that it has a top-level ``products`` key."""
+    """Parse YAML text and validate the products mapping and its entries."""
     try:
         config = yaml.safe_load(content)
     except yaml.YAMLError as e:
         raise ProductsConfigError(f"Products config from {source} is not valid YAML: {e}") from e
     if not isinstance(config, dict) or "products" not in config:
         raise ProductsConfigError(f"Products config from {source} is invalid: missing 'products' key")
+    if not isinstance(config["products"], dict):
+        raise ProductsConfigError(f"Products config from {source} is invalid: 'products' must be a mapping")
+    for name, product in config["products"].items():
+        if not isinstance(product, dict):
+            raise ProductsConfigError(f"Products config from {source} is invalid: product {name!r} must be a mapping")
     return config
 
 
@@ -373,16 +378,16 @@ def load_products_config(config_path=None, url=PRODUCTS_CONFIG_URL, timeout=10):
     """
     if config_path is not None:
         try:
-            with open(config_path) as fh:
+            with open(config_path, encoding="utf-8") as fh:
                 content = fh.read()
-        except OSError as e:
+        except (OSError, UnicodeError) as e:
             raise ProductsConfigError(f"Could not read products config {config_path}: {e}") from e
         return _parse_products_config(content, config_path)
 
     try:
         with urllib.request.urlopen(url, timeout=timeout) as resp:
             content = resp.read().decode("utf-8")
-    except (urllib.error.URLError, OSError) as e:
+    except (urllib.error.URLError, OSError, UnicodeError) as e:
         raise ProductsConfigError(f"Could not fetch products config from {url}: {e}") from e
     return _parse_products_config(content, url)
 
