@@ -1,8 +1,30 @@
 # Changelog
 
-## [release/2.1.0](https://github.com/NASA-PDS/lasso-issues/tree/release/2.1.0) (2026-02-24)
+## [«unknown»](https://github.com/NASA-PDS/lasso-issues/tree/«unknown») (2026-12-15)
 
-[Full Changelog](https://github.com/NASA-PDS/lasso-issues/compare/v2.0.0...release/2.1.0)
+[Full Changelog](https://github.com/NASA-PDS/lasso-issues/compare/v2.1.0...«unknown»)
+
+**Improvements:**
+
+- Activity Collector: canonical activity.json export and pds-activity CLI [\#65](https://github.com/NASA-PDS/lasso-issues/issues/65)
+- Activity Collector: Issue→PR→Release correlation engine [\#64](https://github.com/NASA-PDS/lasso-issues/issues/64)
+- Activity Collector: Release/Tag collector [\#63](https://github.com/NASA-PDS/lasso-issues/issues/63)
+- Activity Collector: PR collector [\#62](https://github.com/NASA-PDS/lasso-issues/issues/62)
+- Activity Collector: repository discovery and issue collection [\#61](https://github.com/NASA-PDS/lasso-issues/issues/61)
+
+**Defects:**
+
+- TestRail script does not look at private repositories [\#75](https://github.com/NASA-PDS/lasso-issues/issues/75) [[s.critical](https://github.com/NASA-PDS/lasso-issues/labels/s.critical)]
+- Some TestRail cases are not translating the Acceptance Criteria correctly [\#71](https://github.com/NASA-PDS/lasso-issues/issues/71)
+- RstRddReport.py does not create TestRail cases from GitHub issues [\#59](https://github.com/NASA-PDS/lasso-issues/issues/59) [[s.medium](https://github.com/NASA-PDS/lasso-issues/labels/s.medium)]
+
+**Other closed issues:**
+
+- Use NASA-PDS/.github pds-products.yaml as the only products config [\#78](https://github.com/NASA-PDS/lasso-issues/issues/78)
+
+## [v2.1.0](https://github.com/NASA-PDS/lasso-issues/tree/v2.1.0) (2026-02-24)
+
+[Full Changelog](https://github.com/NASA-PDS/lasso-issues/compare/v2.0.0...v2.1.0)
 
 **Requirements:**
 
