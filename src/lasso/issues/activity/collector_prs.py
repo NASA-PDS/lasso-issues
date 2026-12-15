@@ -6,7 +6,6 @@ import logging
 
 import github3.exceptions
 import requests.exceptions
-
 from lasso.issues.activity.collector_issues import _repo_name_from_url
 from lasso.issues.activity.schema import ActivityPR
 from lasso.issues.activity.schema import normalize_pr

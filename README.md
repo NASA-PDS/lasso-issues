@@ -52,7 +52,7 @@ pds-issues --format=rst --build=B15.1 --github-org=NASA-PDS --github-repos valid
 
 #### Component Grouping
 
-When using `--group-by-component`, repositories are grouped by their product/component as defined in `conf/pds-products.yaml`. This produces a hierarchical document structure:
+When using `--group-by-component`, repositories are grouped by their product/component as defined in [`conf/pds-products.yaml`](https://github.com/NASA-PDS/.github/blob/main/conf/pds-products.yaml) in the `NASA-PDS/.github` repository, which is downloaded on each run. Repositories under products marked `ignore: true` are skipped. This produces a hierarchical document structure:
 
 - **Component sections** (H2) containing related repositories
 - **Repository sections** (H3) with their issues
@@ -85,9 +85,10 @@ pds-activity --start-date 2026-01-01 --end-date 2026-06-30 \
 pds-activity --start-date 2026-01-01 --end-date 2026-06-30 \
     --output /tmp/sprint-activity.json
 
-# Exclude repos marked ignore:true in a products config YAML
+# Exclude repos marked ignore:true in a local copy of the products config YAML
+# (download it from https://github.com/NASA-PDS/.github/blob/main/conf/pds-products.yaml)
 pds-activity --start-date 2026-01-01 --end-date 2026-06-30 \
-    --exclude-config conf/pds-products.yaml
+    --exclude-config /path/to/pds-products.yaml
 
 # Target a different GitHub org
 pds-activity --start-date 2026-01-01 --end-date 2026-06-30 \

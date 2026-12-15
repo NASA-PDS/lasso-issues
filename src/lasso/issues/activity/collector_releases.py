@@ -8,7 +8,6 @@ from datetime import timezone
 
 import github3.exceptions
 import requests.exceptions
-
 from lasso.issues.activity.schema import ActivityRelease
 from lasso.issues.activity.schema import normalize_release
 

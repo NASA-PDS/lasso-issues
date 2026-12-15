@@ -56,7 +56,7 @@ class TestGroupByComponentRst:
 
             assert "Component:" in content, (
                 "--group-by-component did not produce any 'Component:' sections.\n"
-                "This likely means conf/pds-products.yaml was not loaded.\n"
+                "This likely means the NASA-PDS/.github pds-products.yaml was not loaded.\n"
                 f"RST output:\n{content[:2000]}"
             )
 
@@ -111,11 +111,11 @@ class TestGroupByComponentRst:
                 "Found unexpected 'Component:' sections when --group-by-component was not specified."
             )
 
-    def test_bundled_config_loaded_from_tmpdir(self):
-        """Verify pds-products.yaml is loaded from the installed package, not CWD.
+    def test_canonical_config_loaded_from_tmpdir(self):
+        """Verify pds-products.yaml is downloaded from NASA-PDS/.github, not read from CWD.
 
         Runs from a fresh tmpdir that has no conf/pds-products.yaml, ensuring
-        the bundled package config is the fallback that enables component grouping.
+        the canonical config is what enables component grouping.
         """
         with tempfile.TemporaryDirectory() as tmpdir:
             # Confirm no config file in tmpdir
@@ -137,8 +137,7 @@ class TestGroupByComponentRst:
             with open(os.path.join(tmpdir, "pdsen_issues.rst")) as f:
                 content = f.read()
 
-            # If bundled config was NOT loaded, "Component:" won't appear.
+            # If the canonical config was NOT loaded, "Component:" won't appear.
             assert "Component:" in content, (
-                "Component sections missing — bundled pds-products.yaml not loaded from package. "
-                "Check that src/lasso/issues/conf/pds-products.yaml is installed as package data."
+                "Component sections missing - pds-products.yaml was not loaded from NASA-PDS/.github."
             )
