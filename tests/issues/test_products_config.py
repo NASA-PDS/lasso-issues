@@ -96,6 +96,30 @@ class LoadProductsConfigTest(unittest.TestCase):
                     with self.assertRaises(ProductsConfigError):
                         load_products_config()
 
+    def test_invalid_repositories_raise_for_both_sources(self):
+        for content in (
+            "products:\n  bad:\n    repositories: null",
+            "products:\n  bad:\n    repositories: some-repo",
+            "products:\n  bad:\n    repositories: {a: b}",
+            "products:\n  bad:\n    repositories: [ok, 1]",
+            "products:\n  bad:\n    repositories: [ok, null]",
+        ):
+            with self.subTest(content=content), tempfile.TemporaryDirectory() as tmpdir:
+                path = os.path.join(tmpdir, "custom.yaml")
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(content)
+                with self.assertRaises(ProductsConfigError):
+                    load_products_config(config_path=path)
+                with patch("urllib.request.urlopen", return_value=_fake_response(content)):
+                    with self.assertRaises(ProductsConfigError):
+                        load_products_config()
+
+    def test_missing_or_empty_repositories_is_valid(self):
+        for content in ("products:\n  p: {}", "products:\n  p:\n    repositories: []"):
+            with self.subTest(content=content):
+                with patch("urllib.request.urlopen", return_value=_fake_response(content)):
+                    self.assertEqual(get_ignored_repos(load_products_config()), set())
+
     def test_empty_products_mapping_is_valid(self):
         with patch("urllib.request.urlopen", return_value=_fake_response("products: {}")):
             self.assertEqual(load_products_config(), {"products": {}})

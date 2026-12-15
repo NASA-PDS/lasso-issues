@@ -6,7 +6,6 @@ import logging
 import time
 
 import github3.exceptions
-
 from lasso.issues.activity.schema import ActivityIssue
 from lasso.issues.activity.schema import normalize_issue
 from lasso.issues.github import get_parent_issue

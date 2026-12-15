@@ -11,7 +11,6 @@ from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 
-from lasso.issues.argparse import add_standard_arguments
 from lasso.issues.activity.collector_issues import collect_issues
 from lasso.issues.activity.collector_issues import discover_repos
 from lasso.issues.activity.collector_prs import collect_prs
@@ -19,6 +18,7 @@ from lasso.issues.activity.collector_releases import collect_releases
 from lasso.issues.activity.correlator import correlate
 from lasso.issues.activity.schema import ActivityDocument
 from lasso.issues.activity.schema import ActivityMetadata
+from lasso.issues.argparse import add_standard_arguments
 from lasso.issues.github import GithubConnection
 
 try:
@@ -122,17 +122,17 @@ def write_validation_log(document: dict, output_path: str) -> None:
         warnings.append("WARNING: No pull requests collected")
 
     lines = [
-        f"Activity Validation Log",
+        "Activity Validation Log",
         f"Generated: {metadata['generated_at']}",
         f"Org: {metadata['org']}  Date range: {metadata['start_date']} to {metadata['end_date']}",
         f"Repos searched: {metadata['repo_count']}",
-        f"",
-        f"Counts:",
+        "",
+        "Counts:",
         f"  issues:        {len(issues)} ({linked_issues} linked to PRs)",
         f"  pull_requests: {len(prs)} ({linked_prs} linked to issues)",
         f"  releases:      {len(releases)} ({linked_releases} linked to PRs)",
         f"  correlation log entries: {len(correlation_log)}",
-        f"",
+        "",
     ]
     if warnings:
         lines += warnings + ['']

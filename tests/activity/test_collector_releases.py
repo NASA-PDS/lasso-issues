@@ -1,5 +1,4 @@
 """Unit tests for collector_releases.py (issue #63)."""
-import unittest
 import unittest.mock
 
 from lasso.issues.activity.schema import normalize_release
