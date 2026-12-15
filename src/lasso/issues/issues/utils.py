@@ -356,6 +356,10 @@ def _parse_products_config(content, source):
     for name, product in config["products"].items():
         if not isinstance(product, dict):
             raise ProductsConfigError(f"Products config from {source} is invalid: product {name!r} must be a mapping")
+        if not isinstance(product.get("ignore", False), bool):
+            raise ProductsConfigError(
+                f"Products config from {source} is invalid: 'ignore' of product {name!r} must be true or false"
+            )
         repositories = product.get("repositories", [])
         if not isinstance(repositories, list) or not all(isinstance(repo, str) for repo in repositories):
             raise ProductsConfigError(

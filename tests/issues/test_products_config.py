@@ -114,6 +114,21 @@ class LoadProductsConfigTest(unittest.TestCase):
                     with self.assertRaises(ProductsConfigError):
                         load_products_config()
 
+    def test_non_boolean_ignore_raises(self):
+        for value in ('"false"', '"true"', "null", "1", "[]"):
+            content = f"products:\n  bad:\n    ignore: {value}\n    repositories: [r]"
+            with self.subTest(value=value):
+                with patch("urllib.request.urlopen", return_value=_fake_response(content)):
+                    with self.assertRaises(ProductsConfigError):
+                        load_products_config()
+
+    def test_boolean_ignore_is_valid(self):
+        for value in ("true", "false"):
+            content = f"products:\n  p:\n    ignore: {value}\n    repositories: [r]"
+            with self.subTest(value=value):
+                with patch("urllib.request.urlopen", return_value=_fake_response(content)):
+                    self.assertEqual(get_ignored_repos(load_products_config()), {"r"} if value == "true" else set())
+
     def test_missing_or_empty_repositories_is_valid(self):
         for content in ("products:\n  p: {}", "products:\n  p:\n    repositories: []"):
             with self.subTest(content=content):
